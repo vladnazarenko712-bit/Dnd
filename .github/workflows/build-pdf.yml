@@ -1,0 +1,44 @@
+name: Build printable character PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Characters/Скиталец/Полная карточка.md'
+      - '.github/workflows/build-pdf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PDF tools and Cyrillic font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex fonts-dejavu-core
+
+      - name: Build A4 PDF
+        run: |
+          pandoc "Characters/Скиталец/Полная карточка.md" \
+            --pdf-engine=xelatex \
+            -V mainfont="DejaVu Sans" \
+            -V geometry:paper=a4 \
+            -V geometry:margin=18mm \
+            -V lang=ru-RU \
+            -o "Characters/Скиталец/Скиталец.pdf"
+
+      - name: Commit PDF to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Characters/Скиталец/Скиталец.pdf"
+          if ! git diff --cached --quiet; then
+            git commit -m "Add printable PDF for Скиталец"
+            git push
+          fi
