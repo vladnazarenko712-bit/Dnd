@@ -36,5 +36,6 @@ jobs:
           git add "Characters/Скиталец/Скиталец.pdf"
           if ! git diff --cached --quiet; then
             git commit -m "Add printable PDF for Скиталец"
+            git pull --rebase origin main
             git push
           fi
